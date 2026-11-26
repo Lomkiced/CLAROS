@@ -9,11 +9,11 @@ These rules apply to every model working in this workspace, on every UI task, wi
 ## Visual rules
 
 1. **No rainbow cards, multi-colored badges or tinted gradient boxes.** Every card uses the same neutral surface (`bg-card`) and a 1px hairline border (`border border-border`). No colored backgrounds, colored borders, gradients, or per-category colors. Badges are neutral and used for status only.
-2. **No gratuitous icons.** Use an icon only when it serves a clear function: play/pause, copy, export, check, close, step/expand chevrons. Never place a decorative icon next to a heading, a feature card, a button label or a link. When unsure, leave it out.
+2. **No gratuitous icons.** Use an icon only when it serves a clear function: play/pause, copy, export, check, close, step/expand chevrons, menu toggle. Never place a decorative icon next to a heading, a feature card, a button label or a link. The transparent Claros brand mark (`/logo.png`) paired with the all-caps `CLAROS` wordmark in navigation headers is the sole permitted brand asset. When unsure, leave it out.
 3. **Whitespace, type hierarchy and crisp borders, not shadows or heavy boxes.** No drop shadows, glassmorphism, blur or gradients. Prefer hairline-divided lists to grids of boxes. Never nest cards.
-4. **One brand color.** Electric Indigo (`bg-primary`) is for primary buttons, the active tab indicator and focus rings only. Emerald (`bg-success`) is for completed checklist items and correct quiz answers only, always with a check glyph.
-5. **Two fonts only.** Plus Jakarta Sans for headings and UI; JetBrains Mono strictly for timestamps and code/tool snippets.
-6. **Semantic tokens only.** Use `bg-background`, `bg-card`, `border-border`, `text-foreground`, `text-muted-foreground`, `bg-primary`, `bg-success`. No raw hex values and no one-off Tailwind palette colors (`bg-emerald-500/10`, `text-blue-600`, etc.).
+4. **One brand color.** Luxury Gold (`bg-primary`, `#EAB308` with obsidian `#09090B` text) is for primary buttons, the active tab/nav indicator and focus rings only. Emerald (`bg-success`) is for completed checklist items and correct quiz answers only, always with a check glyph.
+5. **Two UI fonts + one brand wordmark font.** Plus Jakarta Sans for headings and UI; JetBrains Mono strictly for timestamps and code/tool snippets; Syne (weight 600, all-caps, wide tracking) strictly for the `CLAROS` brand wordmark.
+6. **Semantic tokens only.** Use `bg-background`, `bg-card`, `border-border`, `text-foreground`, `text-muted-foreground`, `bg-primary`, `text-primary-foreground`, `bg-success`. No raw hex values and no one-off Tailwind palette colors (`bg-emerald-500/10`, `text-blue-600`, etc.).
 7. **Copy is plain.** No eyebrow labels above headings, no filler marketing claims. Buttons name their action.
 
 ## Quality bar

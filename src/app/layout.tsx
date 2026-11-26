@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans, Syne } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
@@ -13,6 +13,14 @@ const jakarta = Plus_Jakarta_Sans({
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const syne = Syne({
+  weight: "600",
+  style: "normal",
+  variable: "--font-brand",
   subsets: ["latin"],
   display: "swap",
 });
@@ -31,7 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${jakarta.variable} ${jetbrainsMono.variable} h-full`}
+      className={`${jakarta.variable} ${jetbrainsMono.variable} ${syne.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
         <ThemeProvider>

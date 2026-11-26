@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/marketing/Navbar";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const FOOTER_LINKS = [
   { href: "/kits", label: "Public kits" },
@@ -19,9 +20,12 @@ export default function MarketingLayout({
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-border">
+      <footer className="border-t border-border bg-card">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>Claros. Watch less, do more.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <p>Claros. Watch less, execute more.</p>
+            <ThemeToggle />
+          </div>
           <nav aria-label="Footer" className="flex gap-5">
             {FOOTER_LINKS.map((link) => (
               <Link

@@ -2,17 +2,35 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Copy } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
+import { BrandLogo } from "@/components/brand-logo";
+import { SiteHeader } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ActionChecklist } from "@/components/workspace/action-checklist";
 import { FlashcardDeck } from "@/components/workspace/flashcard-deck";
 import { MindMap } from "@/components/workspace/mind-map";
+import { PrintStudyGuide } from "@/components/workspace/print-study-guide";
 import { QuizPanel } from "@/components/workspace/quiz-panel";
 import { VideoPlayer } from "@/components/workspace/video-player";
+import {
+  copyKitForNotion,
+  downloadAnkiCsv,
+  downloadKitMarkdown,
+  printKitStudyGuide,
+} from "@/lib/export";
+import { deleteKit, updateKitVisibility } from "@/lib/kit-client";
 import type { FullKitData } from "@/types/kit";
 
 interface KitWorkspaceProps {
@@ -26,16 +44,75 @@ export function KitWorkspace({
   canEdit,
   isAuthenticated,
 }: KitWorkspaceProps) {
+  const router = useRouter();
   const [activeTimestamp, setActiveTimestamp] = useState<number | null>(null);
   const [actionItems, setActionItems] = useState(kit.actionItems);
   const [flashcards, setFlashcards] = useState(kit.flashcards);
+  const [isPublic, setIsPublic] = useState(kit.isPublic);
+  const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // Owners are signed in and the kit is claimed; `canEdit` alone also covers guest kits.
+  const isOwner = canEdit && kit.userId !== null;
+
+  // Exports use live workspace state so they reflect current checklist/mastery progress.
+  const exportKit = { ...kit, actionItems, flashcards };
 
   const handleShare = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      toast.success("Action kit link copied");
+      await navigator.clipboard.writeText(
+        `${window.location.origin}/kit/${kit.slug}`
+      );
+      toast.success(
+        isOwner && !isPublic
+          ? "Link copied. This kit is private, so only you can open it."
+          : "Action kit link copied"
+      );
     } catch {
       toast.error("Could not copy link");
+    }
+  };
+
+  const handleCopyForNotion = async () => {
+    try {
+      await copyKitForNotion(exportKit);
+      toast.success("Copied Markdown for Notion & Obsidian");
+    } catch {
+      toast.error("Could not copy to clipboard");
+    }
+  };
+
+  const handleToggleVisibility = async () => {
+    if (isUpdatingVisibility) {
+      return;
+    }
+    const previous = isPublic;
+    const next = !previous;
+
+    setIsPublic(next);
+    setIsUpdatingVisibility(true);
+    try {
+      await updateKitVisibility(kit.slug, next);
+      toast.success(next ? "Kit is now public" : "Kit is now private");
+    } catch {
+      setIsPublic(previous);
+      toast.error("Could not update visibility. Please try again.");
+    } finally {
+      setIsUpdatingVisibility(false);
+    }
+  };
+
+  const handleDeleteKit = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteKit(kit.slug);
+      toast.success("Kit deleted");
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      toast.error("Could not delete the kit. Please try again.");
+      setIsDeleting(false);
     }
   };
 
@@ -133,35 +210,148 @@ export function KitWorkspace({
   const showReadOnlyNote = !canEdit;
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-background">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link
-              href={isAuthenticated ? "/dashboard" : "/"}
-              className="shrink-0 text-sm font-semibold tracking-tight text-foreground"
-            >
-              Claros
-            </Link>
-            <span className="hidden text-border sm:inline">/</span>
-            <span className="hidden truncate text-sm text-muted-foreground sm:inline">
-              {kit.title}
-            </span>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <Badge variant="secondary">
-              {kit.isPublic ? "Public" : "Private"}
-            </Badge>
-            <Button size="sm" variant="outline" onClick={handleShare}>
-              <Copy className="size-3.5" aria-hidden="true" />
-              Copy link
-            </Button>
-          </div>
+    <>
+    <div className="min-h-screen bg-background print:hidden">
+      <SiteHeader
+        layout="split"
+        maxWidthClass="max-w-7xl"
+        className="z-30 print:hidden"
+      >
+        <div className="flex min-w-0 items-center gap-3.5">
+          <BrandLogo href={isAuthenticated ? "/dashboard" : "/"} />
+          <span
+            aria-hidden="true"
+            className="hidden h-4 w-px bg-border sm:inline-block"
+          />
+          <span className="hidden truncate text-sm text-muted-foreground sm:inline">
+            {kit.title}
+          </span>
         </div>
-      </header>
+
+        <div className="flex shrink-0 items-center gap-2">
+          {isOwner ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleToggleVisibility}
+              disabled={isUpdatingVisibility}
+              aria-pressed={isPublic}
+              title={
+                isPublic
+                  ? "Public: listed in the directory. Click to make private."
+                  : "Private: only you can open it. Click to make public."
+              }
+            >
+              {isPublic ? "Public" : "Private"}
+            </Button>
+          ) : (
+            <Badge variant="secondary">{isPublic ? "Public" : "Private"}</Badge>
+          )}
+
+          <Button size="sm" variant="outline" onClick={handleShare}>
+            Share
+          </Button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button size="sm" variant="outline" className="gap-1.5">
+                  Export
+                  <ChevronDown
+                    className="size-3.5 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </Button>
+              }
+            />
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuGroup>
+                <DropdownMenuItem onClick={handleCopyForNotion}>
+                  Copy for Notion / Obsidian
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => downloadKitMarkdown(exportKit)}
+                >
+                  Download Markdown (.md)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => downloadAnkiCsv(exportKit)}>
+                  Export Anki Flashcards (.csv)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={printKitStudyGuide}>
+                  Print / Save as PDF
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {isOwner ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1.5"
+                    aria-label="Manage kit"
+                  >
+                    Manage
+                    <ChevronDown
+                      className="size-3.5 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  </Button>
+                }
+              />
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onClick={() => setConfirmingDelete(true)}>
+                    Delete Kit
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
+        </div>
+      </SiteHeader>
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        {confirmingDelete ? (
+          <div
+            role="alertdialog"
+            aria-label="Confirm kit deletion"
+            className="mb-6 flex flex-col gap-3 rounded-lg border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="space-y-0.5">
+              <p className="text-sm font-medium text-foreground">
+                Delete this action kit?
+              </p>
+              <p className="text-xs text-muted-foreground">
+                The checklist, flashcards, quiz and your progress are removed
+                permanently. This cannot be undone.
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={isDeleting}
+                onClick={() => setConfirmingDelete(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="text-destructive"
+                disabled={isDeleting}
+                onClick={handleDeleteKit}
+              >
+                {isDeleting ? "Deleting..." : "Delete kit"}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
         {showClaimBanner ? (
           <div className="mb-6 flex flex-col gap-3 rounded-lg border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-0.5">
@@ -292,5 +482,7 @@ export function KitWorkspace({
         </div>
       </main>
     </div>
+    <PrintStudyGuide kit={exportKit} />
+    </>
   );
 }

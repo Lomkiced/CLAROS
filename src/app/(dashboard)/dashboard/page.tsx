@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { KitRowActions } from "@/components/workspace/kit-row-actions";
 import { prisma } from "@/lib/prisma";
 import { FREE_WEEKLY_CREDIT_LIMIT, getProfileForUser } from "@/lib/profile";
 import { getOptionalUser } from "@/lib/supabase/server";
@@ -183,30 +184,35 @@ async function DashboardContent() {
         ) : (
           <ul className="divide-y divide-border border-y border-border">
             {kits.map((kit) => (
-              <li key={kit.id}>
+              <li
+                key={kit.id}
+                className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+              >
                 <Link
                   href={`/kit/${kit.slug}`}
-                  className="group flex flex-col gap-2 py-5 sm:flex-row sm:items-center sm:justify-between"
+                  className="group min-w-0 flex-1 space-y-1"
                 >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base font-semibold text-foreground group-hover:underline group-hover:underline-offset-4">
-                        {kit.title}
-                      </span>
-                      <Badge variant="secondary">{MODE_LABEL[kit.mode]}</Badge>
-                    </div>
-                    <p className="max-w-2xl line-clamp-2 text-sm text-muted-foreground">
-                      {kit.tldr}
-                    </p>
-                    <p className="text-xs text-muted-foreground tabular-nums">
-                      {kit.channelName ?? "Claros"} · {kit.actionCount} steps ·{" "}
-                      {kit.flashcardCount} cards · {kit.quizCount} questions
-                    </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-base font-semibold text-foreground group-hover:underline group-hover:underline-offset-4">
+                      {kit.title}
+                    </span>
+                    <Badge variant="secondary">{MODE_LABEL[kit.mode]}</Badge>
                   </div>
-                  <span className="shrink-0 text-sm font-medium text-foreground underline underline-offset-4">
-                    Open kit
-                  </span>
+                  <p className="max-w-2xl line-clamp-2 text-sm text-muted-foreground">
+                    {kit.tldr}
+                  </p>
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    {kit.channelName ?? "Claros"} · {kit.actionCount} steps ·{" "}
+                    {kit.flashcardCount} cards · {kit.quizCount} questions
+                  </p>
                 </Link>
+                <div className="shrink-0">
+                  <KitRowActions
+                    slug={kit.slug}
+                    title={kit.title}
+                    isPublic={kit.isPublic}
+                  />
+                </div>
               </li>
             ))}
           </ul>

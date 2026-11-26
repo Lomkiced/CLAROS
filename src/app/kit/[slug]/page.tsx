@@ -102,6 +102,12 @@ async function KitViewerContent({
     notFound();
   }
 
+  // Claimed kits honor the Private setting. Unclaimed guest kits stay reachable by
+  // link so instant generation and the sign-in-to-save flow keep working.
+  if (kit.userId !== null && !kit.isPublic && kit.userId !== user?.id) {
+    notFound();
+  }
+
   const canEdit = kit.userId === null || kit.userId === user?.id;
 
   return (

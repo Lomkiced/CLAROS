@@ -14,6 +14,7 @@
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-brand: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -46,32 +47,70 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
+:root,
+.dark {
+  /* Default: Charcoal Gray canvas with Obsidian Black surfaces & Gold-Yellow primary accent */
+  --background: #202025;
+  --surface: #0b0b0e;
+  --card: var(--surface);
+  --popover: var(--surface);
+  --border: #32323a;
+  --input: #71717a;
+
+  /* Text */
+  --foreground: #fafafa;
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --muted-foreground: #b4b4be;
+
+  /* Neutral fills (hover, selected, skeleton) */
+  --secondary: #2b2b33;
+  --secondary-foreground: var(--foreground);
+  --muted: #2b2b33;
+  --accent: #2b2b33;
+  --accent-foreground: var(--foreground);
+
+  /* Brand: Luxury Gold-Yellow with Obsidian Black ink. Primary buttons & active indicators only. */
+  --primary: #eab308;
+  --primary-foreground: #09090b;
+  --ring: #eab308;
+
+  /* Success: Emerald. Completed checklist items and correct quiz answers only. */
+  --success: #10b981;
+  --success-foreground: #022c22;
+
+  /* Error: validation and failure messages only. */
+  --destructive: #f87171;
+
+  --radius: 0.5rem;
+}
+
+.light {
   /* Surfaces */
-  --background: #fafafa;
+  --background: #f4f4f5;
   --surface: #ffffff;
   --card: var(--surface);
   --popover: var(--surface);
-  --border: #e2e8f0;
-  --input: #94a3b8;
+  --border: #d4d4d8;
+  --input: #71717a;
 
   /* Text */
-  --foreground: #0f172a;
+  --foreground: #09090b;
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
-  --muted-foreground: #475569;
+  --muted-foreground: #52525b;
 
   /* Neutral fills (hover, selected, skeleton) */
-  --secondary: #f1f5f9;
+  --secondary: #e4e4e7;
   --secondary-foreground: var(--foreground);
-  --muted: #f1f5f9;
-  --accent: #f1f5f9;
+  --muted: #e4e4e7;
+  --accent: #e4e4e7;
   --accent-foreground: var(--foreground);
 
-  /* Brand: Electric Indigo. Primary buttons, active tab, focus ring only. */
-  --primary: #4f46e5;
-  --primary-foreground: #ffffff;
-  --ring: #4f46e5;
+  /* Brand: Luxury Gold-Yellow with Obsidian Black ink. */
+  --primary: #eab308;
+  --primary-foreground: #09090b;
+  --ring: #854d0e;
 
   /* Success: Emerald. Completed checklist items and correct quiz answers only. */
   --success: #10b981;
@@ -79,31 +118,6 @@
 
   /* Error: validation and failure messages only. */
   --destructive: #dc2626;
-
-  --radius: 0.5rem;
-}
-
-.dark {
-  --background: #09090b;
-  --surface: #18181b;
-  --border: #27272a;
-  --input: #71717a;
-
-  --foreground: #fafafa;
-  --muted-foreground: #a1a1aa;
-
-  --secondary: #27272a;
-  --muted: #27272a;
-  --accent: #27272a;
-
-  --primary: #4f46e5;
-  --primary-foreground: #ffffff;
-  --ring: #4f46e5;
-
-  --success: #10b981;
-  --success-foreground: #022c22;
-
-  --destructive: #f87171;
 }
 
 @layer base {
@@ -113,12 +127,12 @@
 
   html {
     @apply font-sans;
-    color-scheme: light;
+    color-scheme: dark;
     scrollbar-color: var(--border) transparent;
   }
 
-  html.dark {
-    color-scheme: dark;
+  html.light {
+    color-scheme: light;
   }
 
   body {
@@ -158,5 +172,151 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------------
+ * Print / Save as PDF study guide.
+ * The interactive workspace is `print:hidden`; <PrintStudyGuide> renders the
+ * sequential worksheet. Always black on white, regardless of theme.
+ * ---------------------------------------------------------------------- */
+@media print {
+  @page {
+    margin: 18mm;
+  }
+
+  html,
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  .print-guide,
+  .print-guide * {
+    background: transparent !important;
+    color: black !important;
+    border-color: black !important;
+    box-shadow: none !important;
+  }
+
+  .print-guide {
+    font-size: 11pt;
+    line-height: 1.5;
+    width: 100%;
+  }
+
+  .print-guide h1 {
+    font-size: 20pt;
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 0 0 4pt;
+  }
+
+  .print-guide h2 {
+    font-size: 14pt;
+    font-weight: 600;
+    margin: 18pt 0 6pt;
+    padding-bottom: 3pt;
+    border-bottom: 1px solid black;
+    break-after: avoid;
+  }
+
+  .print-guide h3 {
+    font-size: 11pt;
+    font-weight: 600;
+    margin: 10pt 0 4pt;
+    break-after: avoid;
+  }
+
+  .print-guide p {
+    margin: 0 0 4pt;
+  }
+
+  .print-guide ul,
+  .print-guide ol {
+    margin: 0 0 6pt;
+    padding-left: 18pt;
+  }
+
+  .print-guide ul {
+    list-style: disc;
+  }
+
+  .print-guide ol {
+    list-style: decimal;
+  }
+
+  .print-guide .print-meta {
+    font-size: 9pt;
+    margin: 0;
+    word-break: break-all;
+  }
+
+  .print-guide .print-mono {
+    font-family: var(--font-mono);
+    font-size: 9pt;
+  }
+
+  .print-guide .print-item-title {
+    font-weight: 600;
+  }
+
+  .print-guide pre {
+    border: 1px solid black;
+    padding: 4pt 6pt;
+    margin: 4pt 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .print-guide .print-checklist {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .print-guide .print-checklist > li {
+    display: flex;
+    gap: 8pt;
+    align-items: flex-start;
+    margin-bottom: 8pt;
+  }
+
+  .print-guide .print-checkbox {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 11pt;
+    height: 11pt;
+    margin-top: 2pt;
+    border: 1px solid black;
+    font-size: 9pt;
+    line-height: 1;
+  }
+
+  .print-guide .print-options {
+    list-style: none;
+    padding-left: 12pt;
+  }
+
+  .print-guide table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .print-guide th,
+  .print-guide td {
+    border: 1px solid black;
+    padding: 4pt 6pt;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .print-guide thead {
+    display: table-header-group;
   }
 }

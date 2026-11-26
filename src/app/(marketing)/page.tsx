@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { HeroInputBox } from "@/components/marketing/HeroInputBox";
+import { HeroPreviewPanel } from "@/components/marketing/HeroPreviewPanel";
+import { Badge } from "@/components/ui/badge";
 import { DEMO_KITS } from "@/lib/demo-kit";
 import type { KitMode } from "@/types/kit";
 
@@ -8,6 +10,27 @@ const MODE_LABEL: Record<KitMode, string> = {
   TUTORIAL: "Tutorial",
   EXECUTIVE: "Executive",
 };
+
+const PURPOSE_AUDIENCES = [
+  {
+    audience: "Engineers & Builders",
+    mode: "Tutorial mode",
+    description:
+      "Turn multi-hour technical walkthroughs into chronological build checklists with copy-ready commands and exact timestamp links.",
+  },
+  {
+    audience: "Students & Researchers",
+    mode: "Study mode",
+    description:
+      "Convert dense lectures and seminars into active-recall flashcards, self-grading multiple-choice quizzes, and concept mind maps.",
+  },
+  {
+    audience: "Founders & Operators",
+    mode: "Executive mode",
+    description:
+      "Distill long briefings, podcasts, and strategy talks into concise TL;DRs, key takeaways, and clear next-step plans.",
+  },
+] as const;
 
 const OUTPUTS = [
   {
@@ -23,46 +46,91 @@ const OUTPUTS = [
   {
     title: "Flashcards",
     description:
-      "Front and back cards that pull out the definitions, syntax and mental models worth remembering.",
+      "Front and back cards that pull out the definitions, syntax and mental models worth remembering, ready to export to Anki.",
   },
   {
     title: "A short quiz",
     description:
-      "Multiple-choice questions with an explanation for each answer, so you find gaps while the video is fresh.",
+      "Multiple-choice questions with an explanation for each answer, so you find gaps while the material is fresh.",
   },
   {
-    title: "A mind map",
+    title: "A mind map & study export",
     description:
-      "The structure of the whole talk on one page, from the big idea down to the details.",
+      "The structure of the whole talk on one page, ready to copy to Notion, download as Markdown, or print as a clean study guide.",
   },
 ] as const;
 
 export default function LandingPage() {
   return (
     <>
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
-            Turn any video or lecture into an action kit.
-          </h1>
-          <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-            Paste a YouTube link. Claros returns a timestamped checklist,
-            flashcards, a quiz and a mind map beside the video.
-          </p>
+      <section className="relative overflow-x-clip border-b border-border">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
+            <div className="min-w-0 lg:col-span-7">
+              <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
+                Turn hours of video into clear, executable action.
+              </h1>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                Paste a YouTube tutorial, lecture, or briefing. Claros turns it
+                into a split-screen workspace with timestamped checklists,
+                flashcards, quizzes, and concept maps.
+              </p>
 
-          <div className="mt-10 max-w-2xl">
-            <HeroInputBox />
+              <div className="mt-6 rounded-lg border border-border bg-card p-4 sm:p-5">
+                <HeroInputBox />
+              </div>
+
+              <p className="mt-4 text-sm text-muted-foreground">
+                No account required to look around.{" "}
+                <Link
+                  href="/kit/demo-nextjs-saas-architecture"
+                  className="font-medium text-foreground underline underline-offset-4"
+                >
+                  Open the full example kit
+                </Link>
+              </p>
+            </div>
+
+            <div className="min-w-0 lg:col-span-5 lg:pt-1">
+              <HeroPreviewPanel />
+            </div>
           </div>
+        </div>
+      </section>
 
-          <p className="mt-6 text-sm text-muted-foreground">
-            No account needed to look around.{" "}
-            <Link
-              href="/kit/demo-nextjs-saas-architecture"
-              className="font-medium text-foreground underline underline-offset-4"
-            >
-              Open an example kit
-            </Link>
-          </p>
+      <section className="relative overflow-x-clip border-b border-border">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
+              <h2 className="text-2xl font-semibold tracking-tight">
+                Built to bridge watching and doing
+              </h2>
+              <p className="mt-4 max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Long videos pack valuable insight, yet most viewers finish a
+                two-hour walkthrough without a single reusable note. Claros
+                gives lectures, technical talks, and briefings a durable
+                structure so you retain concepts faster and execute step by step.
+              </p>
+            </div>
+
+            <div className="lg:col-span-7">
+              <ul className="divide-y divide-border border-y border-border">
+                {PURPOSE_AUDIENCES.map((item) => (
+                  <li key={item.audience} className="py-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-base font-semibold text-foreground">
+                        {item.audience}
+                      </h3>
+                      <Badge variant="secondary">{item.mode}</Badge>
+                    </div>
+                    <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
